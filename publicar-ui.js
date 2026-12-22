@@ -226,17 +226,14 @@ async function esperarAGitHub(version, lineas) {
     lineas.push('Subido, pero GitHub todavia no lo ha puesto. Suele tardar un minuto.');
 }
 
-// Las cifras de jugadores las escribe el contador de GitHub cada diez minutos
-// (contador.js); aqui solo se leen, del repositorio o de la copia que haya en disco.
+// Las cifras de jugadores las lleva el servidor de la carpeta machines-marcas.
 async function leerJugadores() {
-    const direccion = 'https://raw.githubusercontent.com/ValenDasher/machines-news/main/stats/jugadores.json';
     try {
-        const respuesta = await fetch(direccion + '?t=' + Date.now());
+        const respuesta = await fetch('https://machines-marcas.valendasher.workers.dev/v1/jugadores', { signal: AbortSignal.timeout(10000) });
         if (respuesta.ok) return await respuesta.json();
-    } catch {}
-    const copia = path.join(raiz, 'stats', 'jugadores.json');
-    if (fs.existsSync(copia)) return JSON.parse(fs.readFileSync(copia, 'utf8'));
-    return { error: 'sin-datos' };
+        anotar('jugadores: el servidor contesta ' + respuesta.status);
+    } catch (error) { anotar('jugadores: ' + error.message); }
+    return { error: 'sin-servidor' };
 }
 
 // Mientras esto esta abierto, cualquier pagina que se visite puede mandarle peticiones a

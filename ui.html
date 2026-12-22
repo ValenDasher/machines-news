@@ -138,9 +138,8 @@
 
   <section>
     <h2>Jugadores</h2>
-    <p class="ayuda">El juego pide un archivo del repositorio al abrirse y cada cinco minutos, y GitHub
-      cuenta esas descargas. De ahí salen estos números, que son aproximados: quien juegue sin internet
-      no cuenta, y solo cuentan los que tengan una versión del juego con el contador.</p>
+    <p class="ayuda">El juego avisa a tu servidor al abrirse y cada cinco minutos, sin decir quién es. Quien
+      juegue sin internet no cuenta, y quien cierra el juego sigue saliendo hasta cinco minutos.</p>
     <div id="jugadores" class="vacio">cargando…</div>
     <div style="margin-top:12px">
       <button class="secundario" onclick="cargarJugadores()">Actualizar</button>
@@ -343,20 +342,16 @@ async function cargar() {
 
 async function cargarJugadores() {
   const caja = $('jugadores');
-  caja.className = 'vacio';
-  caja.textContent = 'cargando…';
   let cifras;
   try {
     const r = await fetch('/api/jugadores');
     cifras = await r.json();
   } catch (error) {
-    caja.textContent = 'No se pudieron leer las cifras.';
-    return;
+    cifras = null;
   }
   if (!cifras || cifras.error) {
-    caja.textContent = cifras && cifras.error === 'sin-datos'
-      ? 'Todavía no hay cifras: el contador las empieza a guardar cuando se publique una versión del juego que lo lleve.'
-      : 'No se pudieron leer las cifras.';
+    caja.className = 'vacio';
+    caja.textContent = cifras ? 'El servidor no contesta. Prueba otra vez en un momento.' : 'No se pudieron leer las cifras: ¿sigue abierta la ventana negra?';
     return;
   }
   const filas = [
@@ -371,8 +366,9 @@ async function cargarJugadores() {
   caja.innerHTML = '<table><tbody>' + filas.map(([nombre, valor]) =>
     '<tr><td>' + nombre + '</td><td style="text-align:right"><strong>' + (Number(valor) || 0) + '</strong></td></tr>'
   ).join('') + '</tbody></table>' +
-    '<p class="ayuda">Al día de ' + new Date(cifras.actualizado).toLocaleString() + '. Se actualiza cada diez minutos.</p>';
+    '<p class="ayuda">Al día de ' + new Date(cifras.actualizado).toLocaleString() + '. Se actualiza solo cada minuto.</p>';
 }
+setInterval(() => { if (!document.hidden) cargarJugadores(); }, 60000);
 
 function pintarNoticias() {
   const lista = $('listaNoticias');
