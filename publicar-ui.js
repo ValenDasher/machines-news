@@ -226,16 +226,6 @@ async function esperarAGitHub(version, lineas) {
     lineas.push('Subido, pero GitHub todavia no lo ha puesto. Suele tardar un minuto.');
 }
 
-// Las cifras de jugadores las lleva el servidor de la carpeta machines-marcas.
-async function leerJugadores() {
-    try {
-        const respuesta = await fetch('https://machines-marcas.valendasher.workers.dev/v1/jugadores', { signal: AbortSignal.timeout(10000) });
-        if (respuesta.ok) return await respuesta.json();
-        anotar('jugadores: el servidor contesta ' + respuesta.status);
-    } catch (error) { anotar('jugadores: ' + error.message); }
-    return { error: 'sin-servidor' };
-}
-
 // Mientras esto esta abierto, cualquier pagina que se visite puede mandarle peticiones a
 // este ordenador. Solo se atiende a la propia: el navegador siempre dice desde que pagina
 // se pide (Origin), y el Host descarta los dominios que se hacen pasar por este.
@@ -301,13 +291,6 @@ const servidor = http.createServer((pedido, respuesta) => {
             catch (error) { resultado = { ok: false, log: String(error.message) }; }
             respuesta.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
             respuesta.end(JSON.stringify(resultado));
-        });
-        return;
-    }
-    if (pedido.url === '/api/jugadores') {
-        leerJugadores().then((cifras) => {
-            respuesta.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-            respuesta.end(JSON.stringify(cifras));
         });
         return;
     }
