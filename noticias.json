@@ -1,0 +1,18 @@
+{
+  "version": 1064,
+  "ultimo": 3,
+  "news": [
+    {
+      "id": 3,
+      "date": "22 de diciembre de 2026",
+      "title": "The Geometry Dash: Machines Icon Contest is here!",
+      "text": "You can now create your own icons for Geometry Dash: Machines and have them included in the game; more information is available on our Discord server.",
+      "link": "https://discord.gg/SucMzsz9TM",
+      "image": {
+        "file": "GDM_Promo_mini_logo.png",
+        "width": 800,
+        "height": 454
+      }
+    }
+  ]
+}

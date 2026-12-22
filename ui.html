@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Machines — Publicar</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #16181d; color: #e9eaee; font: 15px/1.5 "Segoe UI", system-ui, sans-serif; }
+  header { padding: 18px 28px; background: #1e2128; border-bottom: 1px solid #2c303a; display: flex; align-items: center; gap: 14px; }
+  header h1 { margin: 0; font-size: 19px; letter-spacing: .2px; }
+  header .estado { margin-left: auto; font-size: 13px; color: #8b93a3; }
+  main { max-width: 980px; margin: 0 auto; padding: 24px 28px 90px; }
+  section { background: #1b1e25; border: 1px solid #2c303a; border-radius: 10px; padding: 20px 22px; margin-bottom: 22px; }
+  h2 { margin: 0 0 4px; font-size: 16px; }
+  .ayuda { color: #8b93a3; font-size: 13px; margin: 0 0 16px; }
+  label { display: block; font-size: 13px; color: #aeb6c4; margin: 12px 0 5px; }
+  input[type=text], textarea, input[type=number] {
+    width: 100%; padding: 9px 11px; border-radius: 7px; border: 1px solid #343a46;
+    background: #12141a; color: #e9eaee; font: inherit;
+  }
+  textarea { min-height: 92px; resize: vertical; }
+  input:focus, textarea:focus { outline: none; border-color: #4d7cff; }
+  .fila { display: flex; gap: 14px; }
+  .fila > div { flex: 1; }
+  button { font: inherit; border: none; border-radius: 7px; padding: 9px 16px; cursor: pointer; }
+  .principal { background: #3f6fe8; color: #fff; font-weight: 600; }
+  .principal:hover { background: #4d7cff; }
+  .secundario { background: #2a2f3a; color: #d7dbe4; }
+  .secundario:hover { background: #333a47; }
+  .peligro { background: #40232a; color: #ff9a9a; }
+  .lista { margin-top: 10px; }
+  .item { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-top: 1px solid #262a33; }
+  .item:first-child { border-top: none; }
+  .item .cuerpo { flex: 1; min-width: 0; }
+  .item .titulo { font-weight: 600; }
+  .item .meta { color: #8b93a3; font-size: 13px; }
+  .item .texto { color: #c3c9d4; font-size: 13px; margin-top: 3px; white-space: pre-wrap; }
+  .vacio { color: #70788a; font-style: italic; padding: 10px 0; }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  th { text-align: left; font-size: 12px; color: #8b93a3; font-weight: 600; padding: 6px 8px; }
+  td { padding: 5px 8px; border-top: 1px solid #262a33; }
+  td input[type=text], td input[type=number] { padding: 6px 8px; }
+  .color { width: 44px; height: 34px; padding: 2px; border: 1px solid #343a46; border-radius: 7px; background: #12141a; }
+  .barra { position: fixed; left: 0; right: 0; bottom: 0; background: #1e2128; border-top: 1px solid #2c303a; padding: 14px 28px; display: flex; gap: 14px; align-items: center; }
+  .barra .aviso { color: #8b93a3; font-size: 13px; }
+  #salida { white-space: pre-wrap; font-family: Consolas, monospace; font-size: 12.5px; color: #9fe6b0; background: #11151a; border-radius: 8px; padding: 12px 14px; margin-top: 14px; display: none; }
+  #salida.error { color: #ff9a9a; }
+  #lienzo { width: 100%; max-width: 640px; border-radius: 6px; border: 1px solid #343a46; display: block; margin-top: 10px; touch-action: none; }
+  #lienzo.conLogo { cursor: grab; }
+  #logos { display: flex; flex-wrap: wrap; gap: 8px; }
+  #logos button { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; background: #2a2f3a; color: #d7dbe4; border: 2px solid transparent; }
+  #logos button.elegido { border-color: #4d7cff; }
+  #logos img { height: 24px; max-width: 48px; object-fit: contain; }
+  #tamanoLogo { width: 100%; max-width: 640px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Geometry Dash: Machines — Publicar</h1>
+  <span class="estado" id="estado">cargando…</span>
+</header>
+
+<main>
+  <section>
+    <h2>Nueva noticia</h2>
+    <p class="ayuda">Sale en el botón NEWS del menú. El texto acepta los colores de GD:
+      <code>&lt;cy&gt;amarillo&lt;/c&gt;</code>, <code>&lt;cg&gt;verde&lt;/c&gt;</code>.</p>
+
+    <label>Título</label>
+    <input type="text" id="titulo" placeholder="La beta ya está aquí">
+
+    <label>Texto</label>
+    <textarea id="texto" placeholder="Lo que quieras contar."></textarea>
+
+    <div class="fila">
+      <div>
+        <label>Fecha (se rellena sola)</label>
+        <input type="text" id="fecha">
+      </div>
+      <div>
+        <label>Enlace (opcional)</label>
+        <input type="text" id="enlace" placeholder="https://discord.gg/...">
+      </div>
+      <div>
+        <label>Texto del botón</label>
+        <input type="text" id="enlaceTexto" placeholder="Discord">
+      </div>
+    </div>
+
+    <label>Imagen (opcional)</label>
+    <input type="file" id="imagen" accept="image/png,image/jpeg">
+    <div id="editor" hidden>
+      <label>Logo encima de la imagen (opcional)</label>
+      <div id="logos"></div>
+      <input type="file" id="logoNuevo" accept="image/png,image/jpeg,image/webp" hidden>
+      <div id="ajustesLogo" hidden>
+        <label for="tamanoLogo">Tamaño del logo</label>
+        <input type="range" id="tamanoLogo" min="4" max="60" step="0.5">
+        <p class="ayuda" style="margin:6px 0 0">Arrastra el logo sobre la imagen para moverlo.</p>
+      </div>
+      <canvas id="lienzo"></canvas>
+    </div>
+
+    <div style="margin-top:16px">
+      <button class="principal" onclick="anadirNoticia()">Añadir noticia</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Noticias publicadas</h2>
+    <p class="ayuda">La de arriba es la más reciente. Se ven todas en el juego, con flechas.</p>
+    <div class="lista" id="listaNoticias"></div>
+  </section>
+
+  <section>
+    <h2>Códigos del vault</h2>
+    <p class="ayuda">Lo que el Starlock acepta como respuesta. <strong>Pista</strong> es la frase que dice,
+      y el color es el de esa frase.</p>
+    <table>
+      <thead><tr><th>Código</th><th>En español</th><th>En portugués</th><th>Pista</th><th>Orbes</th><th>Color</th><th></th></tr></thead>
+      <tbody id="tablaCodigos"></tbody>
+    </table>
+    <div style="margin-top:12px">
+      <button class="secundario" onclick="anadirCodigo()">Añadir código</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Mensajes de la pantalla de carga</h2>
+    <p class="ayuda">Las frases que salen abajo mientras el juego carga. Se muestran tal cual las escribas,
+      mezcladas con las que ya trae el juego.</p>
+    <div class="lista" id="listaCargas"></div>
+    <div style="margin-top:12px">
+      <button class="secundario" onclick="anadirCarga()">Añadir mensaje</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Jugadores</h2>
+    <p class="ayuda">El juego pide un archivo del repositorio al abrirse y cada cinco minutos, y GitHub
+      cuenta esas descargas. De ahí salen estos números, que son aproximados: quien juegue sin internet
+      no cuenta, y solo cuentan los que tengan una versión del juego con el contador.</p>
+    <div id="jugadores" class="vacio">cargando…</div>
+    <div style="margin-top:12px">
+      <button class="secundario" onclick="cargarJugadores()">Actualizar</button>
+    </div>
+  </section>
+</main>
+
+<div class="barra">
+  <button class="principal" onclick="publicar()">Publicar en el juego</button>
+  <span class="aviso" id="aviso">Los cambios no están subidos hasta que pulses aquí.</span>
+</div>
+<div style="max-width:980px;margin:0 auto;padding:0 28px 110px"><div id="salida"></div></div>
+
+<script>
+let datos = { noticias: [], codigos: [], cargas: [] };
+
+// La imagen de la noticia nueva y el logo que lleva encima. El sitio y el tamaño del logo
+// van de 0 a 1 sobre la imagen, para que den igual sus medidas.
+let foto = null;
+let logo = null;
+
+const $ = (id) => document.getElementById(id);
+
+function hoy() {
+  const meses = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  const d = new Date();
+  return d.getDate() + ' de ' + meses[d.getMonth()] + ' de ' + d.getFullYear();
+}
+
+$('fecha').value = hoy();
+
+const leerArchivo = (archivo) => new Promise((bien, mal) => {
+  const lector = new FileReader();
+  lector.onload = () => bien(lector.result);
+  lector.onerror = () => mal(new Error('No se pudo leer ' + archivo.name));
+  lector.readAsDataURL(archivo);
+});
+
+const abrirImagen = (direccion) => new Promise((bien, mal) => {
+  const imagen = new Image();
+  imagen.onload = () => bien(imagen);
+  imagen.onerror = () => mal(new Error('Ese archivo no es una imagen que se pueda abrir.'));
+  imagen.src = direccion;
+});
+
+$('imagen').addEventListener('change', async (e) => {
+  const archivo = e.target.files[0];
+  if (!archivo) return quitarFoto();
+  try {
+    const datosFoto = await leerArchivo(archivo);
+    foto = { nombre: archivo.name, datos: datosFoto, imagen: await abrirImagen(datosFoto) };
+    $('editor').hidden = false;
+    await pintarLogos();
+    dibujar();
+  }
+  catch (error) { quitarFoto(); alert(error.message); }
+});
+
+function quitarFoto() {
+  foto = null; logo = null;
+  $('imagen').value = '';
+  $('editor').hidden = true;
+}
+
+async function pintarLogos() {
+  const nombres = await (await fetch('/api/logos')).json();
+  const boton = (texto, elegido, alPulsar, imagen) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    if (elegido) b.className = 'elegido';
+    if (imagen) { const i = document.createElement('img'); i.src = imagen; i.alt = ''; b.append(i); }
+    b.append(texto);
+    b.onclick = alPulsar;
+    return b;
+  };
+  $('logos').replaceChildren(
+    boton('Sin logo', !logo, () => { logo = null; pintarLogos(); dibujar(); }),
+    ...nombres.map((nombre) => boton(
+      nombre.replace(/\.[^.]+$/, ''), logo?.nombre === nombre, () => ponerLogo(nombre), '/logos/' + encodeURIComponent(nombre)
+    )),
+    boton('Subir otro…', false, () => $('logoNuevo').click()),
+  );
+  $('ajustesLogo').hidden = !logo;
+  $('lienzo').className = logo ? 'conLogo' : '';
+}
+
+async function ponerLogo(nombre) {
+  try {
+    const imagen = await abrirImagen('/logos/' + encodeURIComponent(nombre));
+    // el que se cambia por otro se queda en el mismo sitio
+    logo = { x: logo?.x ?? 0.5, y: logo?.y ?? 0.5, ancho: logo?.ancho ?? 0.14, nombre, imagen };
+    $('tamanoLogo').value = logo.ancho * 100;
+    await pintarLogos();
+    dibujar();
+  }
+  catch (error) { alert(error.message); }
+}
+
+$('logoNuevo').addEventListener('change', async (e) => {
+  const archivo = e.target.files[0];
+  e.target.value = '';
+  if (!archivo) return;
+  const r = await fetch('/api/logo', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ nombre: archivo.name, datos: await leerArchivo(archivo) }),
+  });
+  const resultado = await r.json();
+  if (resultado.ok) await ponerLogo(resultado.nombre);
+  else alert(resultado.log);
+});
+
+$('tamanoLogo').addEventListener('input', () => {
+  if (!logo) return;
+  logo.ancho = Number($('tamanoLogo').value) / 100;
+  dibujar();
+});
+
+function cajaDelLogo(lienzo) {
+  const ancho = logo.ancho * lienzo.width;
+  const alto = ancho * logo.imagen.naturalHeight / logo.imagen.naturalWidth;
+  return { x: logo.x * lienzo.width - ancho / 2, y: logo.y * lienzo.height - alto / 2, ancho, alto };
+}
+
+function dibujar() {
+  if (!foto) return;
+  const lienzo = $('lienzo');
+  // mas grande que esto no se nota en el juego y tarda mas en bajar
+  const escala = Math.min(1, 1920 / foto.imagen.naturalWidth);
+  lienzo.width = Math.round(foto.imagen.naturalWidth * escala);
+  lienzo.height = Math.round(foto.imagen.naturalHeight * escala);
+  const pincel = lienzo.getContext('2d');
+  pincel.imageSmoothingQuality = 'high';
+  pincel.drawImage(foto.imagen, 0, 0, lienzo.width, lienzo.height);
+  if (!logo) return;
+  const caja = cajaDelLogo(lienzo);
+  pincel.drawImage(logo.imagen, caja.x, caja.y, caja.ancho, caja.alto);
+}
+
+// lo que se publica: con logo, lo que se ve en el recuadro; sin el, el archivo tal cual
+function imagenLista() {
+  if (!foto) return null;
+  if (!logo) return { nombre: foto.nombre, datos: foto.datos };
+  dibujar();
+  const nombre = foto.nombre.replace(/\.[^.]+$/, '') + '_logo';
+  const png = $('lienzo').toDataURL('image/png');
+  if (png.length < 4e6) return { nombre: nombre + '.png', datos: png };
+  return { nombre: nombre + '.jpg', datos: $('lienzo').toDataURL('image/jpeg', 0.92) };
+}
+
+let agarre = null;
+$('lienzo').addEventListener('pointerdown', (e) => {
+  if (!logo) return;
+  const lienzo = $('lienzo'), marco = lienzo.getBoundingClientRect();
+  const x = (e.clientX - marco.left) / marco.width, y = (e.clientY - marco.top) / marco.height;
+  const caja = cajaDelLogo(lienzo);
+  const dentro = Math.abs(x - logo.x) * lienzo.width <= caja.ancho / 2 && Math.abs(y - logo.y) * lienzo.height <= caja.alto / 2;
+  // fuera del logo, salta a donde se pulsa
+  agarre = dentro ? { x: logo.x - x, y: logo.y - y } : { x: 0, y: 0 };
+  lienzo.setPointerCapture(e.pointerId);
+  mover(e);
+});
+function mover(e) {
+  if (!agarre || !logo) return;
+  const marco = $('lienzo').getBoundingClientRect();
+  const dentro = (v) => Math.min(1, Math.max(0, v));
+  logo.x = dentro((e.clientX - marco.left) / marco.width + agarre.x);
+  logo.y = dentro((e.clientY - marco.top) / marco.height + agarre.y);
+  dibujar();
+}
+$('lienzo').addEventListener('pointermove', mover);
+for (const fin of ['pointerup', 'pointercancel']) $('lienzo').addEventListener(fin, () => { agarre = null; });
+
+let guardadoPendiente = null;
+async function guardar(aviso) {
+  clearTimeout(guardadoPendiente);
+  guardadoPendiente = setTimeout(async () => {
+    try {
+      const r = await fetch('/api/guardar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(datos) });
+      const res = await r.json();
+      $('aviso').textContent = res.ok
+        ? 'Guardado en el disco. Pulsa Publicar para que llegue al juego.'
+        : 'No se pudo guardar: ' + res.log;
+    }
+    catch (e) {
+      $('aviso').textContent = 'ATENCION: el programa no responde, cierra la ventana negra y abre otra vez Publicar.cmd. Lo escrito no se ha guardado.';
+      $('aviso').style.color = '#ff9a9a';
+    }
+  }, 300);
+}
+async function cargar() {
+  const r = await fetch('/api/estado');
+  datos = await r.json();
+  $('estado').textContent = datos.noticias.length + ' noticias · ' + datos.codigos.length + ' códigos';
+  pintarNoticias();
+  pintarCodigos();
+  pintarCargas();
+  cargarJugadores();
+}
+
+async function cargarJugadores() {
+  const caja = $('jugadores');
+  caja.className = 'vacio';
+  caja.textContent = 'cargando…';
+  let cifras;
+  try {
+    const r = await fetch('/api/jugadores');
+    cifras = await r.json();
+  } catch (error) {
+    caja.textContent = 'No se pudieron leer las cifras.';
+    return;
+  }
+  if (!cifras || cifras.error) {
+    caja.textContent = cifras && cifras.error === 'sin-datos'
+      ? 'Todavía no hay cifras: el contador las empieza a guardar cuando se publique una versión del juego que lo lleve.'
+      : 'No se pudieron leer las cifras.';
+    return;
+  }
+  const filas = [
+    ['Jugando ahora', cifras.ahora],
+    ['Máximo a la vez este mes', cifras.picoMes],
+    ['Máximo a la vez desde siempre', cifras.picoHistorico],
+    ['Partidas este mes', cifras.partidasMes],
+    ['Horas jugadas este mes', cifras.horasMes],
+    ['Partidas en total', cifras.totalPartidas],
+  ];
+  caja.className = '';
+  caja.innerHTML = '<table><tbody>' + filas.map(([nombre, valor]) =>
+    '<tr><td>' + nombre + '</td><td style="text-align:right"><strong>' + (Number(valor) || 0) + '</strong></td></tr>'
+  ).join('') + '</tbody></table>' +
+    '<p class="ayuda">Al día de ' + new Date(cifras.actualizado).toLocaleString() + '. Se actualiza cada diez minutos.</p>';
+}
+
+function pintarNoticias() {
+  const lista = $('listaNoticias');
+  if (!datos.noticias.length) { lista.innerHTML = '<div class="vacio">Todavía no hay ninguna.</div>'; return; }
+  lista.innerHTML = '';
+  datos.noticias.forEach((n, i) => {
+    const fila = document.createElement('div');
+    fila.className = 'item';
+    const cuerpo = document.createElement('div');
+    cuerpo.className = 'cuerpo';
+    const t = document.createElement('div'); t.className = 'titulo'; t.textContent = n.title || '(sin título)';
+    const m = document.createElement('div'); m.className = 'meta'; m.textContent = n.date || '';
+    const x = document.createElement('div'); x.className = 'texto'; x.textContent = n.text || '';
+    cuerpo.append(t, m, x);
+    const borrar = document.createElement('button');
+    borrar.className = 'peligro'; borrar.textContent = 'Borrar';
+    borrar.onclick = () => { datos.noticias.splice(i, 1); pintarNoticias(); guardar(); };
+    fila.append(cuerpo, borrar);
+    lista.append(fila);
+  });
+}
+
+function anadirNoticia() {
+  const titulo = $('titulo').value.trim();
+  const texto = $('texto').value.trim();
+  if (!titulo && !texto) { alert('Ponle al menos un título o un texto.'); return; }
+
+  const maxID = datos.noticias.reduce((m, n) => Math.max(m, Number(n.id) || 0), Number(datos.ultimo) || 0);
+  const noticia = { id: maxID + 1, date: $('fecha').value.trim(), title: titulo, text: texto };
+  const enlace = $('enlace').value.trim();
+  if (enlace) { noticia.link = enlace; const et = $('enlaceTexto').value.trim(); if (et) noticia.linkLabel = et; }
+  const imagen = imagenLista();
+  if (imagen) noticia.imagenNueva = imagen;
+
+  datos.noticias.unshift(noticia);
+  $('titulo').value = ''; $('texto').value = ''; $('enlace').value = ''; $('enlaceTexto').value = '';
+  quitarFoto();
+  pintarNoticias();
+  guardar();
+}
+
+function pintarCodigos() {
+  const cuerpo = $('tablaCodigos');
+  cuerpo.innerHTML = '';
+  datos.codigos.forEach((c, i) => {
+    const fila = document.createElement('tr');
+    const campo = (clave, ancho) => {
+      const td = document.createElement('td');
+      const input = document.createElement('input');
+      input.type = 'text'; input.value = c[clave] || '';
+      input.oninput = () => { c[clave] = input.value; guardar(); };
+      td.append(input); fila.append(td); return td;
+    };
+    campo('code'); campo('codeEs'); campo('codePt'); campo('text');
+
+    const tdOrbes = document.createElement('td');
+    const orbes = document.createElement('input');
+    orbes.type = 'number'; orbes.min = '0'; orbes.value = c.orbs || 0;
+    orbes.oninput = () => { c.orbs = Number(orbes.value) || 0; guardar(); };
+    tdOrbes.append(orbes); fila.append(tdOrbes);
+
+    const tdColor = document.createElement('td');
+    const color = document.createElement('input');
+    color.type = 'color'; color.className = 'color';
+    color.value = '#' + (c.color || 'ffffff');
+    color.oninput = () => { c.color = color.value.slice(1); guardar(); };
+    tdColor.append(color); fila.append(tdColor);
+
+    const tdBorrar = document.createElement('td');
+    const borrar = document.createElement('button');
+    borrar.className = 'peligro'; borrar.textContent = 'Borrar';
+    borrar.onclick = () => { datos.codigos.splice(i, 1); pintarCodigos(); guardar(); };
+    tdBorrar.append(borrar); fila.append(tdBorrar);
+
+    cuerpo.append(fila);
+  });
+}
+
+function pintarCargas() {
+  const lista = $('listaCargas');
+  lista.innerHTML = '';
+  if (!datos.cargas.length) { lista.innerHTML = '<div class="vacio">Todavía no hay ninguno.</div>'; return; }
+  datos.cargas.forEach((linea, i) => {
+    const fila = document.createElement('div');
+    fila.style.cssText = 'display:flex;gap:8px;align-items:center;margin-bottom:8px';
+    const campo = document.createElement('input');
+    campo.type = 'text'; campo.value = linea; campo.style.flex = '1';
+    campo.oninput = () => { datos.cargas[i] = campo.value; guardar(); };
+    const borrar = document.createElement('button');
+    borrar.className = 'peligro'; borrar.textContent = 'Borrar';
+    borrar.onclick = () => { datos.cargas.splice(i, 1); pintarCargas(); guardar(); };
+    fila.append(campo, borrar);
+    lista.append(fila);
+  });
+}
+
+function anadirCarga() {
+  datos.cargas.push('');
+  pintarCargas();
+  guardar();
+}
+
+function anadirCodigo() {
+  datos.codigos.push({ code: '', codeEs: '', codePt: '', text: '', orbs: 1, color: 'ffffff' });
+  pintarCodigos();
+  guardar();
+}
+
+async function publicar() {
+  const salida = $('salida');
+  salida.style.display = 'block';
+  salida.className = '';
+  salida.textContent = 'Publicando…';
+  try {
+    const r = await fetch('/api/publicar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(datos),
+    });
+    const resultado = await r.json();
+    salida.className = resultado.ok ? '' : 'error';
+    salida.textContent = resultado.log;
+    if (resultado.ok) await cargar();
+  }
+  catch (e) {
+    salida.className = 'error';
+    salida.textContent = 'No se pudo hablar con el programa: ' + e.message;
+  }
+}
+
+cargar();
+</script>
+</body>
+</html>
