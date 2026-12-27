@@ -1,20 +1,7 @@
 {
-  "version": 1068,
+  "version": 1069,
   "ultimo": 6,
   "news": [
-    {
-      "id": 6,
-      "date": "26 de diciembre de 2026",
-      "title": "Test",
-      "text": "xd",
-      "link": "xd",
-      "linkLabel": "xd",
-      "image": {
-        "file": "photo_2026-11-28_16-12-08.jpg",
-        "width": 800,
-        "height": 454
-      }
-    },
     {
       "id": 5,
       "date": "22 de diciembre de 2026",
